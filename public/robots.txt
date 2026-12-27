@@ -5,5 +5,11 @@ Allow: /
 Disallow: /test/result/
 Disallow: /save/
 Disallow: /print/
+Disallow: /en/test/result/
+Disallow: /en/save/
+Disallow: /en/print/
+Disallow: /ja/test/result/
+Disallow: /ja/save/
+Disallow: /ja/print/
 
 Sitemap: https://whyrunervous.kr/sitemap.xml

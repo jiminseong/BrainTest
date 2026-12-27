@@ -121,7 +121,7 @@ const SecondNeuron: React.FC<SecondNeuronProps> = ({ stop }) => {
                     </GreenContainer>
                 </motion.div>
 
-                <Neuron src={secondNeuronUrl} alt="두번째 뉴런" />
+                <Neuron src={secondNeuronUrl} alt="" />
             </motion.div>
         </MotionWrapper>
     );

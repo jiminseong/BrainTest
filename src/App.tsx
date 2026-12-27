@@ -2,6 +2,9 @@ import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { trackPageView } from './model/analytics';
+import { locale } from './i18n';
+import { localizedPath } from './i18n/locale';
+import { applyPageMeta } from './seo/applyPageMeta';
 
 /**
  * 라우트별 코드 스플리팅.
@@ -21,7 +24,8 @@ function App() {
     const { pathname } = useLocation();
 
     useEffect(() => {
-        trackPageView(pathname);
+        trackPageView(localizedPath(locale, pathname));
+        applyPageMeta(pathname);
     }, [pathname]);
 
     return (
@@ -30,6 +34,7 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/caution" element={<CautionPage />} />
                 <Route path="/test/content" element={<TestContentPage />} />
+                <Route path="/types/:type" element={<TestResultPage />} />
                 <Route path="/test/result/:type/:name" element={<TestResultPage />} />
                 <Route path="/save/:type/:name" element={<SavePage />} />
                 <Route path="/print/:type/:name" element={<PrintPage />} />
