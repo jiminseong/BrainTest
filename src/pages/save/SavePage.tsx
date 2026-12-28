@@ -6,22 +6,40 @@ import { Button } from '../../component/button/Button';
 import ResultLoading from '../test-content/ui/ResultLoading';
 import { trackEvent } from '../../model/analytics';
 import { fill, getMessages } from '../../i18n';
-import { loadResultSheet, saveResultSheet } from '../../model/resultSheet';
+import { loadResultSheet, renderResultSheet, saveFileForDevice } from '../../model/resultSheet';
 
 const SavePage = () => {
     const { type, name = '' } = useParams();
     const resultType = Number(type);
     const [ResultPng, setResultPng] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [showHint, setShowHint] = useState(false);
     const imageRef = useRef<HTMLDivElement>(null);
+    const fileRef = useRef<Promise<File> | null>(null);
     const { common, save } = getMessages();
     const navigate = useNavigate();
 
-    const downloadImage = async () => {
-        if (imageRef.current) {
-            trackEvent({ name: 'result_save', params: { result_type: resultType, method: 'image' } });
-            await saveResultSheet(imageRef.current, name, resultType);
+    // iOS 공유창은 버튼을 누른 직후에만 열리므로 이미지가 뜨면 저장할 파일을 미리 만들어 둔다
+    const prepareFile = () => {
+        if (!imageRef.current) return null;
+        const element = imageRef.current;
+        const file = document.fonts.ready.then(() => renderResultSheet(element, name, resultType));
+        file.catch(() => {
+            fileRef.current = null; // 다시 누르면 새로 만든다
+        });
+        fileRef.current = file;
+        return file;
+    };
+
+    const saveImage = async () => {
+        trackEvent({ name: 'result_save', params: { result_type: resultType, method: 'image' } });
+        try {
+            const file = await (fileRef.current ?? prepareFile());
+            if (file && (await saveFileForDevice(file)) === 'done') return;
+        } catch (err) {
+            console.error('결과지 저장 에러:', err);
         }
+        setShowHint(true);
     };
 
     useEffect(() => {
@@ -50,12 +68,13 @@ const SavePage = () => {
             ) : (
                 <PageWrapper>
                     <RowWrapper>
-                        <SaveButton onClick={downloadImage}>{save.save}</SaveButton>
+                        <SaveButton onClick={saveImage}>{save.save}</SaveButton>
                         <SaveButton onClick={() => navigate('/')}>{save.goHome}</SaveButton>
                     </RowWrapper>
+                    {showHint && <Hint role="status">{save.longPress}</Hint>}
                     <SaveContainer ref={imageRef}>
                         <Name>{fill(common.brainTypeOf, { name })}</Name>
-                        {ResultPng && <StyledResultPng src={ResultPng} alt={common.resultAlt} />}
+                        {ResultPng && <StyledResultPng src={ResultPng} alt={common.resultAlt} onLoad={prepareFile} />}
                     </SaveContainer>
                 </PageWrapper>
             )}
@@ -73,6 +92,16 @@ const RowWrapper = styled.div`
     @media (max-width: 1023px) {
         width: 90%;
     }
+`;
+
+const Hint = styled.p`
+    margin: 1em 0 0;
+    color: #fff;
+    font-size: 1em;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    white-space: pre-line;
 `;
 
 const SaveButton = styled(Button)`
