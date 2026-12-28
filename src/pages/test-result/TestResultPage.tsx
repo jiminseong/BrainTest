@@ -11,9 +11,11 @@ import MiddleNavigationBar from './ui/MiddleNavigationBar';
 import { Navigate, useParams } from 'react-router-dom';
 import { isValidResultType } from '../../model/resultType';
 import { isMobile } from '../../model/isMobile';
+import { fill, getMessages } from '../../i18n';
 
 const TestResultPage = () => {
-    const { type, name = '' } = useParams();
+    // /types/:type 은 이름 없이 유형만 보는 공개 페이지라 이름 자리에 ???를 넣는다
+    const { type, name = '???' } = useParams();
     const resultType = Number(type);
 
     // 각 섹션의 ref를 생성
@@ -101,7 +103,7 @@ const TestResultPage = () => {
                 <div ref={infoSectionRef}>
                     <TypeMainContent>
                         <ContentWrapper>
-                            <IndexText>'Type{resultType}'에 대하여</IndexText>
+                            <IndexText as="h2">{fill(getMessages().result.about, { type: resultType })}</IndexText>
                             <TypeContentText type={resultType} />
                         </ContentWrapper>
                         <div ref={graphicsSectionRef} style={{ width: '100%' }}>

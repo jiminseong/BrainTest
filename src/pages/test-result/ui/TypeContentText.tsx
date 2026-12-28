@@ -1,12 +1,13 @@
 import styled from 'styled-components';
-import typeResultData from '../model/result.json';
+import { getMessages } from '../../../i18n';
 
 const TypeContentText = ({ type }: { type: number }) => {
+    const content = getMessages().results[type - 1];
     return (
         <TextWrapper>
-            <Text>{typeResultData.result[type - 1].firstContent}</Text>
-            <Text>{typeResultData.result[type - 1].secondContent}</Text>
-            <Text>{typeResultData.result[type - 1].thirdContent}</Text>
+            <Text>{content.firstContent}</Text>
+            <Text>{content.secondContent}</Text>
+            <Text>{content.thirdContent}</Text>
         </TextWrapper>
     );
 };

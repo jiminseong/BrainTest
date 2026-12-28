@@ -3,6 +3,7 @@ import BackIcon from '../../assets/icons/backIcon.svg?react';
 import RightIcon from '../../assets/icons/backIcon2.svg?react'; // 홈 아이콘 추가
 import cursorIcon from '/cursorIcon2.svg';
 import React from 'react';
+import { getMessages } from '../../i18n';
 
 interface NavigationButtonProps {
     onClick: () => void;
@@ -37,13 +38,13 @@ const NavigationButton: React.FC<NavigationButtonProps> = ({
         >
             {home ? (
                 <RowWrapper2>
-                    <Text>홈</Text>
+                    <Text>{getMessages().common.home}</Text>
                     <RightIcon />
                 </RowWrapper2>
             ) : (
                 <RowWrapper2>
                     <BackIcon />
-                    <Text>이전</Text>
+                    <Text>{getMessages().common.back}</Text>
                 </RowWrapper2>
             )}
         </NavigationButtonWrapper>

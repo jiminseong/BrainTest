@@ -9,7 +9,9 @@ import UnderTriangleIcon from '../../assets/icons/triangleIcon.svg?react';
 import CloseIcon from '../../assets/icons/closeIcon.svg?react';
 import QrCode from './ui/QrCode';
 import cursorIcon from '/cursorIcon2.svg';
-import MobileBr from '../../component/box/MobileBr';
+import RichText from '../../i18n/RichText';
+import { fill, getMessages, locale } from '../../i18n';
+import { loadResultSheet, saveResultSheet } from '../../model/resultSheet';
 import { isMobile } from '../../model/isMobile';
 import RightIcon from '../../assets/icons/rightIcon.svg?react';
 import { trackEvent } from '../../model/analytics';
@@ -21,25 +23,19 @@ const PrintPage = () => {
     const [ResultSvg, setResultSvg] = useState<React.FC | null>(null); // 타입 정의 추가
     const [ResultPng, setResultPng] = useState<string | null>(null);
     const componentRef = useRef(null);
-    const imageRef = useRef(null);
+    const imageRef = useRef<HTMLDivElement>(null);
+    const { common, print } = getMessages();
     const { type, name = '' } = useParams();
     const resultType = Number(type);
     const urlName = encodeURIComponent(name);
 
     const handlePrint = useReactToPrint({
         content: () => componentRef.current,
-        documentTitle: '결과페이지',
+        documentTitle: common.printTitle,
     });
     const downloadImage = async () => {
         if (imageRef.current) {
-            const { default: html2canvas } = await import('html2canvas');
-            html2canvas(imageRef.current, { backgroundColor: null }).then((canvas) => {
-                const link = document.createElement('a');
-                const urlName = name === '???' ? 'OOO' : name;
-                link.download = `${urlName}님의결과지-type${resultType}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
+            await saveResultSheet(imageRef.current, name, resultType);
         }
     };
     useEffect(() => {
@@ -57,13 +53,12 @@ const PrintPage = () => {
     useEffect(() => {
         const loadImage = async () => {
             try {
-                const module1 = await import(`../../assets/images/typeResultPng/type_${resultType}_bill.webp`);
-                setResultPng(module1.default);
-                console.log('PNG 로드됨');
+                setResultPng(await loadResultSheet(resultType));
 
+                // 영어·일본어 결과지는 인쇄용 해상도의 webp 하나로 저장과 프린트를 모두 한다
+                if (locale !== 'ko') return;
                 const module2 = await import(`../../assets/images/typeResult/type_${resultType}_bill.svg?react`);
                 setResultSvg(() => module2.default);
-                console.log('SVG 로드됨');
             } catch (err) {
                 console.error('이미지 로드 에러:', err);
             }
@@ -95,7 +90,7 @@ const PrintPage = () => {
     return (
         <PageWrapper>
             <TopNavigationBar />
-            <TypesNavigationButton onClick={() => navigate(`/test/result/${resultType}/${urlName}`)}>
+            <TypesNavigationButton onClick={() => navigate(name === '???' ? `/types/${resultType}` : `/test/result/${resultType}/${urlName}`)}>
                 TYPES
                 <RightIcon />
             </TypesNavigationButton>
@@ -123,25 +118,25 @@ const PrintPage = () => {
                             isPrintContainerVisible={isPrintContainerVisible}
                             onAnimationEnd={handleAnimationEnd}
                         >
-                            <Name>{name}님의 뇌유형은</Name>
+                            <Name>{fill(common.brainTypeOf, { name })}</Name>
                             {ResultSvg && <StyledResultSvg as={ResultSvg} />}
+                            {locale !== 'ko' && ResultPng && (
+                                <StyledResultPng src={ResultPng} alt={common.resultAlt} />
+                            )}
                         </PrintContainer>
                         <SaveContainer
                             isPrintContainerVisible={isPrintContainerVisible}
                             onAnimationEnd={handleAnimationEnd}
                             ref={imageRef}
                         >
-                            <MobileName>{name}님의 뇌유형은</MobileName>
-                            {ResultPng && <StyledResultPng src={ResultPng} alt="결과 이미지" />}
+                            <MobileName>{fill(common.brainTypeOf, { name })}</MobileName>
+                            {ResultPng && <StyledResultPng src={ResultPng} alt={common.resultAlt} />}
                         </SaveContainer>
                     </PrintContainerWrapper>
                 </>
             )}
             <Text>
-                결과지를 프린트해서 해당 유형에 맞는
-                <MobileBr /> 다양한 그래픽과 특징 및 행복 찾는 방법을 간직하세요!
-                <MobileBr />
-                <br /> 다른 사람에게 당신의 유형을 공유하고 <MobileBr /> 주변 사람들의 유형도 알아보세요!
+                <RichText text={print.guide} />
             </Text>
         </PageWrapper>
     );
@@ -351,6 +346,8 @@ const QrCodeWrapper = styled.div<{ isPrintContainerVisible: boolean }>`
 
 const Name = styled.div`
     position: absolute;
+    /* left: 50% 때문에 폭이 절반으로 줄어 이름이 길면 두 줄로 꺾이고 TYPE 글자와 겹친다 */
+    white-space: nowrap;
     font-size: 1.625rem;
     font-weight: 800;
     left: 50%;
@@ -372,6 +369,8 @@ const Name = styled.div`
 
 const MobileName = styled.div`
     position: absolute;
+    /* left: 50% 때문에 폭이 절반으로 줄어 이름이 길면 두 줄로 꺾이고 TYPE 글자와 겹친다 */
+    white-space: nowrap;
     font-size: 1em;
     font-weight: 800;
     left: 50%;

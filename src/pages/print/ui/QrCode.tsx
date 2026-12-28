@@ -1,6 +1,9 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import styled from 'styled-components';
+import RichText from '../../../i18n/RichText';
+import { getMessages, locale } from '../../../i18n';
+import { localePrefix } from '../../../i18n/locale';
 
 interface QrCodeProps {
     type: number;
@@ -11,15 +14,13 @@ interface QrCodeProps {
 const getBaseUrl = () => import.meta.env.VITE_URL || window.location.origin;
 
 const QrCode: React.FC<QrCodeProps> = ({ type, name }) => {
-    const url = `${getBaseUrl()}/save/${type}/${encodeURIComponent(name)}`;
+    const url = `${getBaseUrl()}${localePrefix(locale)}/save/${type}/${encodeURIComponent(name)}`;
 
     return (
         <QrCodeWrapper>
             <QRCodeSVG bgColor="transparent" value={url} />
             <Text>
-                QR 코드를 이용해
-                <br />
-                나의 유형을 간직해보세요.
+                <RichText text={getMessages().print.qr} />
             </Text>
         </QrCodeWrapper>
     );

@@ -18,8 +18,8 @@ declare global {
 
 const GA_ID = import.meta.env.VITE_GA_ID as string | undefined;
 
-// /test/result/3/홍길동 → /test/result/3
-const NAMED_PATH = /^(\/(?:test\/result|save|print)\/[^/]+)\/[^/]+\/?$/;
+// /test/result/3/홍길동 → /test/result/3, /en/save/3/Kim → /en/save/3
+const NAMED_PATH = /^((?:\/(?:en|ja))?\/(?:test\/result|save|print)\/[^/]+)\/[^/]+\/?$/;
 
 export const stripName = (pathname: string) => pathname.replace(NAMED_PATH, '$1');
 

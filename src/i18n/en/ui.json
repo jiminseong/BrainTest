@@ -1,0 +1,82 @@
+{
+    "common": {
+        "home": "Home",
+        "back": "Back",
+        "ok": "OK",
+        "brainTypeOf": "{name}'s brain type",
+        "fileName": "{name}-brain-type-{type}",
+        "resultAlt": "Result sheet",
+        "printTitle": "Brain type result"
+    },
+    "home": {
+        "content": [
+            "What is your brain type? Take the brain type test to discover another side of yourself and face how you feel.",
+            "There are 16 types. Find out which one your brain belongs to.",
+            "Step 1 | Take the brain type test.",
+            "Step 2 | See your brain type.",
+            "Step 3 | Get your own result sheet.",
+            "Step 4 | Improve your health.",
+            "Whatever your situation is right now, this test suggests habits and nutrients that can support your brain health.",
+            "There is always a way to meet a better you.",
+            "Don't hesitate."
+        ]
+    },
+    "caution": {
+        "titleFirst": "Medical notice",
+        "titleSecond": "About the test",
+        "agree": "I agree",
+        "disagree": "I do not agree",
+        "start": "Start",
+        "first": "This test draws on years of research and clinical experience.\nResults show general traits and cannot replace an evaluation or treatment by a medical professional.\nSelf-report tests have strengths, but they also have limits.\n\nThis test is not a substitute for a medical professional’s judgment about your health.\nIt was made to give you information and help you live a better life.\n\nIt is not intended to diagnose, treat or cure any medical condition.\nIt was made to turn the brain type that reflects your feelings into something you can see.\nFor specific conditions or treatments, please talk to a medical professional.",
+        "second": "The other “you” that you meet inside your brain\nhelps lead the “you” living in the real world\ntoward peace and happiness.\n\nChoose how you would handle different situations,\nthen see your result and keep it.\n\nThe test takes about 5 minutes."
+    },
+    "test": {
+        "askName": "What is your name?",
+        "next": "Next",
+        "nameEmpty": "Please enter your name.",
+        "nameTooLong": "Please keep your name to 12 characters or fewer.",
+        "nameMax": 12,
+        "section1": "Tell us about yourself.",
+        "section2": "Tell us about your daily life.",
+        "section3": "Tell us how you have been feeling lately.",
+        "analyzing": "Analyzing your brain type...",
+        "answers": [
+            "Not at all true",
+            "Not really true",
+            "Sometimes true",
+            "Often true",
+            "Almost always true"
+        ]
+    },
+    "result": {
+        "nameLine": "{name}, you are",
+        "about": "About Type {type}",
+        "cellBody": "Emotion cell body",
+        "cellBodyDesc": "The part of the emotion neuron that holds the nucleus of Type {type}.",
+        "dendrite": "Emotion dendrite",
+        "dendriteDesc": "A thin branch of the emotion cell that relays emotional signals.",
+        "axon": "Emotion axon",
+        "axonDesc": "A thin branch of the emotion cell that relays emotional signals.",
+        "notice": "This brain type test uses a graphic system to generate imaginary neurons.\nFor a more accurate brain type, please take the ‘Brain MD BY DANIEL AMEN, MD’ test."
+    },
+    "print": {
+        "guide": "Print your result sheet to keep the graphics, traits and happiness tips for your type!\nShare your type with others and find out theirs, too!",
+        "qr": "Scan the QR code\nto keep your type."
+    },
+    "save": {
+        "loading": "Loading your result..",
+        "save": "Save",
+        "goHome": "Go home"
+    },
+    "seo": {
+        "homeTitle": "Free Brain Type Test: Which of 16 Types Are You? | whyrunervous",
+        "homeDescription": "Answer 39 questions to find your brain type out of 16, based on the balance of dopamine, serotonin, vitamin D and GABA. Free, about 5 minutes, with habits and nutrients suggested for each type.",
+        "ogDescription": "Which of the 16 brain types are you? Take the free test now.",
+        "cautionTitle": "Medical Notice Before the Test | whyrunervous Brain Type Test",
+        "testTitle": "Start the Brain Type Test | whyrunervous",
+        "typeTitle": "Brain Type {type}: {title} | whyrunervous",
+        "testName": "Brain Type Test",
+        "allTypes": "The 16 brain types",
+        "imageAlt": "whyrunervous brain type test"
+    }
+}

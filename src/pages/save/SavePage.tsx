@@ -5,34 +5,29 @@ import styled from 'styled-components';
 import { Button } from '../../component/button/Button';
 import ResultLoading from '../test-content/ui/ResultLoading';
 import { trackEvent } from '../../model/analytics';
+import { fill, getMessages } from '../../i18n';
+import { loadResultSheet, saveResultSheet } from '../../model/resultSheet';
 
 const SavePage = () => {
     const { type, name = '' } = useParams();
     const resultType = Number(type);
     const [ResultPng, setResultPng] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const imageRef = useRef(null);
+    const imageRef = useRef<HTMLDivElement>(null);
+    const { common, save } = getMessages();
     const navigate = useNavigate();
 
     const downloadImage = async () => {
         if (imageRef.current) {
             trackEvent({ name: 'result_save', params: { result_type: resultType, method: 'image' } });
-            const { default: html2canvas } = await import('html2canvas');
-            html2canvas(imageRef.current, { backgroundColor: null }).then((canvas) => {
-                const link = document.createElement('a');
-                const urlName = name === '???' ? 'OOO' : name;
-                link.download = `${urlName}님의결과지-type${resultType}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
+            await saveResultSheet(imageRef.current, name, resultType);
         }
     };
 
     useEffect(() => {
         const loadImage = async () => {
             try {
-                const module = await import(`../../assets/images/typeResultPng/type_${resultType}_bill.webp`);
-                setResultPng(module.default);
+                setResultPng(await loadResultSheet(resultType));
             } catch (err) {
                 console.error('PNG 로드 에러:', err);
             } finally {
@@ -51,16 +46,16 @@ const SavePage = () => {
     return (
         <>
             {loading ? (
-                <ResultLoading content="결과를 불러오는 중입니다.." marginTop="10%" />
+                <ResultLoading content={save.loading} marginTop="10%" />
             ) : (
                 <PageWrapper>
                     <RowWrapper>
-                        <SaveButton onClick={downloadImage}>저장하기</SaveButton>
-                        <SaveButton onClick={() => navigate('/')}>홈으로가기</SaveButton>
+                        <SaveButton onClick={downloadImage}>{save.save}</SaveButton>
+                        <SaveButton onClick={() => navigate('/')}>{save.goHome}</SaveButton>
                     </RowWrapper>
                     <SaveContainer ref={imageRef}>
-                        <Name>{name}님의 뇌유형은</Name>
-                        {ResultPng && <StyledResultPng src={ResultPng} alt="결과 이미지" />}
+                        <Name>{fill(common.brainTypeOf, { name })}</Name>
+                        {ResultPng && <StyledResultPng src={ResultPng} alt={common.resultAlt} />}
                     </SaveContainer>
                 </PageWrapper>
             )}
@@ -122,6 +117,8 @@ const SaveContainer = styled.div`
 
 const Name = styled.div`
     position: absolute;
+    /* left: 50% 때문에 폭이 절반으로 줄어 이름이 길면 두 줄로 꺾이고 TYPE 글자와 겹친다 */
+    white-space: nowrap;
     font-size: 1.625em;
     font-weight: 800;
     left: 50%;
