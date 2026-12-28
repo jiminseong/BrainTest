@@ -6,7 +6,7 @@ import Logo from '../../assets/icons/Logo.svg?react';
 import TestStartButton from '../../assets/images/testStartButton.svg?react';
 import RightIcon from '../../assets/icons/rightIcon.svg?react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import cursorIcon from '/cursorIcon2.svg';
 import { isMobile } from '../../model/isMobile';
 import { getMessages, locale } from '../../i18n';
@@ -18,13 +18,14 @@ const HomePage = () => {
     const [animationStopState, setAnimationStop] = useState(false);
     const [typedText, setTypedText] = useState<string[]>([]);
     const { content } = getMessages().home;
+    // 모바일에서는 화면이 좁아 7·8번째 문장을 뺀다
+    const contentToUse = isMobile() ? content.filter((_, index) => index !== 6 && index !== 7) : content;
+    const typingRef = useRef<ReturnType<typeof setInterval>>();
 
     useEffect(() => {
         let i = 0; // 문장 인덱스
         let j = 0; // 글자 인덱스
         let currentText = ''; // 현재 타이핑 중인 문장
-        // 모바일에서는 화면이 좁아 7·8번째 문장을 뺀다
-        const contentToUse = isMobile() ? content.filter((_, index) => index !== 6 && index !== 7) : content;
         const intervalId = setInterval(() => {
             if (i < contentToUse.length) {
                 if (j < contentToUse[i].length) {
@@ -46,15 +47,24 @@ const HomePage = () => {
                 }
             }
         }, 50); // 50ms 지연 시간
+        typingRef.current = intervalId;
 
         return () => clearInterval(intervalId); // 컴포넌트 언마운트 시 인터벌 클리어
     }, []);
+
+    /** 화면을 한 번 누르면 타이핑을 건너뛰고 전체 문구와 시작 버튼을 바로 보여준다. */
+    const skipTyping = () => {
+        if (buttonDisplay) return;
+        clearInterval(typingRef.current);
+        setTypedText(contentToUse);
+        setButtonDisplay(true);
+    };
 
     const handleMouseEnter = () => setAnimationStop(true);
     const handleMouseLeave = () => setAnimationStop(false);
 
     return (
-        <HomePageWrapper>
+        <HomePageWrapper onClick={skipTyping}>
             <FirstNeuron stop={animationStopState} />
             <SecondNeuron stop={animationStopState} />
             <ThirdNeuron stop={animationStopState} />
