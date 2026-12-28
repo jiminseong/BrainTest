@@ -64,6 +64,7 @@
         "qr": "Scan the QR code\nto keep your type."
     },
     "save": {
+        "longPress": "Touch and hold the image below\nto save it.",
         "loading": "Loading your result..",
         "save": "Save",
         "goHome": "Go home"
