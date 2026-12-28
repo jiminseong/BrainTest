@@ -1,4 +1,4 @@
-# BrainTest 에이전트 안내
+# whyrunervous 에이전트 안내
 
 이 저장소는 뇌 유형 테스트 사이트(React + TypeScript + Vite + styled-components)입니다.
 이 파일은 AI 코딩 에이전트(Antigravity 등)가 사이트 주인을 대신해 **문구·이미지 수준의 수정**을 안전하게 하도록 돕는 규칙입니다.
@@ -15,9 +15,11 @@
 | 바꾸고 싶은 것 | 파일 |
 |---|---|
 | 검사 문항 39개 | `src/pages/test-content/model/question.json` (`{{mobileBr}}`는 모바일 줄바꿈 표시, 그대로 둘 것) |
-| 시작 화면 문구 | `src/pages/home/HomePage.tsx` |
-| 주의사항 화면 문구 | `src/pages/caution/CautionPage.tsx` |
-| 결과 분석 중 문구 | `src/pages/test-content/ui/ResultLoading.tsx` |
+| 시작 화면 문구 | `src/i18n/ko/ui.json`의 `home` |
+| 주의사항 화면 문구 | `src/i18n/ko/ui.json`의 `caution` |
+| 버튼·안내창·결과 분석 중 문구 | `src/i18n/ko/ui.json`의 `common`, `test`, `save`, `print` |
+| 검색 결과에 나오는 제목·설명 | `src/i18n/ko/ui.json`의 `seo` |
+| 영어·일본어 문구 | `src/i18n/en/`, `src/i18n/ja/` (문항 `question.json`, 유형 `title.json`·`result.json`, 나머지 `ui.json`) |
 | 결과 페이지 문구 (유형 설명) | `src/pages/test-result/model/result.json` |
 | 결과 페이지 문구 (유형 제목) | `src/pages/test-result/model/title.json` |
 | 결과 유형 뉴런 그림 (16종) | `src/assets/images/typeNeuron/type{N}_neuron.webp` |
@@ -25,15 +27,17 @@
 | 결과 유형 로고 (16종) | `src/assets/images/typeLogo/type_{N}_icon.webp` |
 | 저장·인쇄용 결과지 (16종, 세로로 긴 454×1684) | `src/assets/images/typeResultPng/type_{N}_bill.webp` |
 | 결과 애니메이션 조각 (svg) | `src/assets/images/typeGraphic/` |
+| 영어·일본어 결과지, 구조 그림 | `src/assets/images/typeResultPng/{en,ja}/`, `src/assets/images/typeStructure/{en,ja}/` (글자가 그림에 들어 있음) |
 | 카톡 공유 미리보기 | `public/og-image.jpg` |
 
-`{N}`은 유형 번호 1~16입니다. 이미지는 **파일명을 그대로 두고 내용만 바꾸는** 방식으로 교체합니다. 코드가 파일명으로 이미지를 찾기 때문입니다.
+`{N}`은 유형 번호 1~16입니다. 한국어 문구를 바꾸면 영어·일본어의 같은 항목도 같이 바꿀지 사용자에게 물어봅니다. `ui.json`의 `{name}`, `{type}`, `{{mobileBr}}`, `\n` 표시는 그대로 둡니다.
+이미지는 **파일명을 그대로 두고 내용만 바꾸는** 방식으로 교체합니다. 코드가 파일명으로 이미지를 찾기 때문입니다.
 
 ## 건드리지 않는 것
 
 - `src/pages/test-content/model/questionMapping.tsx`, `calculateResultType.tsx`, `determineComplexType.tsx` — 채점 규칙. 문구를 바꿔도 여기는 수정하지 않습니다.
 - `question.json`의 문항 **개수와 순서** — 바꾸면 채점이 틀어집니다. 문장만 고칩니다.
-- `.env.production`, `vercel.json`, `public/sitemap.xml`, `public/robots.txt` — 배포·주소 설정.
+- `.env.production`, `vercel.json`, `public/robots.txt`, `scripts/prerender.mjs` — 배포·주소·검색 노출 설정. `sitemap.xml`은 빌드할 때 자동으로 만들어집니다.
 - `_meeting/` — 있으면 무시합니다. 읽지도, 커밋하지도 않습니다.
 
 ## 작업 규칙

@@ -6,6 +6,7 @@ import Four from '../../../assets/icons/4_selectIcon.svg?react';
 import Five from '../../../assets/icons/5_selectIcon.svg?react';
 import cursorIcon from '/cursorIcon2.svg';
 import React from 'react';
+import { getMessages } from '../../../i18n';
 
 interface SelectButtonProps {
     onClickOne: () => void;
@@ -22,37 +23,38 @@ const SelectButton: React.FC<SelectButtonProps> = ({
     onClickFour,
     onClickFive,
 }) => {
+    const { answers } = getMessages().test;
     return (
         <RowWrapper>
             <IconWrapper onClick={onClickOne}>
                 <AnimatedIcon>
                     <One />
                 </AnimatedIcon>
-                <Text>전혀 아니다</Text>
+                <Text>{answers[0]}</Text>
             </IconWrapper>
             <IconWrapper onClick={onClickTwo}>
                 <AnimatedIcon>
                     <Two />
                 </AnimatedIcon>
-                <Text>약간 아니다</Text>
+                <Text>{answers[1]}</Text>
             </IconWrapper>
             <IconWrapper onClick={onClickThree}>
                 <AnimatedIcon>
                     <Three />
                 </AnimatedIcon>
-                <Text>보통 그렇다</Text>
+                <Text>{answers[2]}</Text>
             </IconWrapper>
             <IconWrapper onClick={onClickFour}>
                 <AnimatedIcon>
                     <Four />
                 </AnimatedIcon>
-                <Text>자주 그렇다</Text>
+                <Text>{answers[3]}</Text>
             </IconWrapper>
             <IconWrapper onClick={onClickFive}>
                 <AnimatedIcon>
                     <Five />
                 </AnimatedIcon>
-                <Text>대부분 그렇다</Text>
+                <Text>{answers[4]}</Text>
             </IconWrapper>
         </RowWrapper>
     );

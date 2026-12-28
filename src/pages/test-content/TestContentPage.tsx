@@ -1,4 +1,3 @@
-import React from 'react';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
@@ -6,7 +5,6 @@ import { Input } from './ui/Input';
 import StatusBar from './ui/StatusBar';
 import SelectButton from './ui/SelectButton';
 import { Button } from '../../component/button/Button';
-import questionsData from './model/question.json';
 import { useSurveyStore } from '../../store/store';
 import PageLogo from './ui/PageLogo';
 import NavigationButton from '../../component/button/NavigationButton';
@@ -14,13 +12,14 @@ import ResultLoading from './ui/ResultLoading';
 import calculateResultType from './model/calculateResultType';
 import questionTypeMapping from './model/questionMapping';
 import AlertModal from './ui/AlertModal';
-import MobileBr from '../../component/box/MobileBr';
+import RichText from '../../i18n/RichText';
+import { fill, getMessages } from '../../i18n';
+import { loadResultSheet, saveResultSheet } from '../../model/resultSheet';
 import { isMobile } from '../../model/isMobile';
 import { trackEvent } from '../../model/analytics';
 
 // 화면에 띄우는 문항 수와, 실제로 점수에 반영되는 문항 수는 다르다.
 // questionMapping이 채점의 기준이다.
-const LAST_QUESTION_INDEX = questionsData.questions.length - 1;
 const SCORED_QUESTION_COUNT = questionTypeMapping.length;
 
 const TestContentPage = () => {
@@ -38,20 +37,9 @@ const TestContentPage = () => {
     const navigate = useNavigate();
 
     const [ResultPng, setResultPng] = useState<string | null>(null);
-    const imageRef = useRef(null);
-
-    const downloadImage = async (resultType: number) => {
-        if (imageRef.current) {
-            const { default: html2canvas } = await import('html2canvas');
-            html2canvas(imageRef.current, { backgroundColor: null }).then((canvas) => {
-                const link = document.createElement('a');
-                const urlName = name === '???' ? 'OOO' : name;
-                link.download = `${urlName}님의결과지-type${resultType}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
-        }
-    };
+    const imageRef = useRef<HTMLDivElement>(null);
+    const { common, test, questions } = getMessages();
+    const LAST_QUESTION_INDEX = questions.length - 1;
 
     const { setName, setResult, saveAnswer, answers, name } = useSurveyStore();
 
@@ -79,8 +67,8 @@ const TestContentPage = () => {
         if (currentName === '') {
             //이름이 비어있을시
             setModalDsiplay1(true);
-        } else if (currentName.length > 5) {
-            //이름이 5글자 이하일시
+        } else if (currentName.length > test.nameMax) {
+            // 이름이 언어별 최대 글자 수를 넘을 때
             setModalDsiplay2(true);
         } else {
             setName(currentName);
@@ -94,17 +82,15 @@ const TestContentPage = () => {
     };
 
     const goBack = () => {
-        if (loading && page === 2) {
-            setLoading(false);
-            setPage(1);
-        } else if (loading && page === 3) {
-            setPage(2);
-            handleLoading();
-        } else if (currentProgress === 2.5) {
+        if (questionIndex === 0) {
+            // 첫 문항에서 돌아가면 이름 입력으로. 문항 번호는 0에 둬야 다시 시작했을 때 빈 문항이 안 나온다.
             setNameCheck(false);
             setPage(0);
+        } else {
+            const previousIndex = questionIndex - 1;
+            setQuestionIndex(previousIndex);
+            setPage(previousIndex <= 9 ? 1 : previousIndex <= 21 ? 2 : 3);
         }
-        setQuestionIndex((prevIndex) => prevIndex - 1); // 질문 변경
         setCurrentProgress((prev) => prev - 2.5); // 진행률 업데이트
     };
 
@@ -149,10 +135,8 @@ const TestContentPage = () => {
     };
 
     const handleMobileResult = (resultType: number): Promise<void> => {
-        return import(`../../assets/images/typeResultPng/type_${resultType}_bill.webp`)
-            .then((module) => {
-                setResultPng(module.default);
-            })
+        return loadResultSheet(resultType)
+            .then(setResultPng)
             .catch((err) => {
                 console.error('PNG 로드 에러:', err);
                 setLoading(false); // 에러가 발생해도 로딩 해제
@@ -164,12 +148,7 @@ const TestContentPage = () => {
             console.error('Invalid question text:', text);
             return null;
         }
-        return text.split('{{mobileBr}}').map((part, index) => (
-            <React.Fragment key={index}>
-                {part}
-                {index < text.split('{{mobileBr}}').length - 1 && <MobileBr />}
-            </React.Fragment>
-        ));
+        return <RichText text={text} />;
     };
 
     const loadResultSvg = async () => {
@@ -195,8 +174,13 @@ const TestContentPage = () => {
         try {
             const resultType = calculateResultType();
 
-            downloadImage(resultType);
-            // navigate 후에 setTimeout을 사용하여 스크롤 동작을 지연시킵니다.
+            // 이동하면 저장할 영역이 화면에서 사라지므로 저장이 끝날 때까지 기다린다.
+            // 저장에 실패해도 결과 페이지로는 넘어간다.
+            if (imageRef.current) {
+                await saveResultSheet(imageRef.current, name, resultType).catch((err) =>
+                    console.error('결과지 저장 에러:', err),
+                );
+            }
 
             navigate(`/test/result/${resultType}/${encodeURIComponent(name)}`, { replace: true });
             setTimeout(() => {
@@ -216,9 +200,9 @@ const TestContentPage = () => {
 
     return (
         <>
-            {modalDisplay1 && <AlertModal alertText="이름을 입력해주세요." onStop={() => setModalDsiplay1(false)} />}
+            {modalDisplay1 && <AlertModal alertText={test.nameEmpty} onStop={() => setModalDsiplay1(false)} />}
             {modalDisplay2 && (
-                <AlertModal alertText="이름을 5글자 이하로 입력해주세요" onStop={() => setModalDsiplay2(false)} />
+                <AlertModal alertText={test.nameTooLong} onStop={() => setModalDsiplay2(false)} />
             )}
             <PageWrapper>
                 <StatusBar status={currentProgress} loading={loading} />
@@ -228,17 +212,17 @@ const TestContentPage = () => {
                         <ContentColumn>
                             <NavigationButton top="5em" onClick={() => navigate('/')} home />
                             <Column2>
-                                <Text>당신의 이름은 무엇인가요?</Text>
+                                <Text>{test.askName}</Text>
                                 <Input value={currentName} onChange={(e) => setCurrentName(e.target.value)} />
                             </Column2>
-                            <TextContentButton onClick={() => submitName()}>다음</TextContentButton>
+                            <TextContentButton onClick={() => submitName()}>{test.next}</TextContentButton>
                         </ContentColumn>
                     )}
 
                     {nameCheck === true && loading === true && page === 0 && (
                         <LoadingWrapper>
                             <PageLogo rotate={true} width="16%" mobileWidth="50%" page={1} />
-                            <PageIndexText>당신의 특징에 대해서 알려주세요.</PageIndexText>
+                            <PageIndexText>{test.section1}</PageIndexText>
                             <LoadingText>loading...</LoadingText>
                         </LoadingWrapper>
                     )}
@@ -265,7 +249,7 @@ const TestContentPage = () => {
                             )}
                             <PageLogo width="8%" page={page} mobileWidth="30%" />
                             <AnimationQuestionText animate={animate}>
-                                {renderQuestion(questionsData.questions[questionIndex])} {}
+                                {renderQuestion(questions[questionIndex])} {}
                             </AnimationQuestionText>
 
                             <SelectButton
@@ -282,9 +266,7 @@ const TestContentPage = () => {
                         <LoadingWrapper>
                             <PageLogo rotate={true} width="16%" page={page} mobileWidth="50%" />
                             <PageIndexText>
-                                {page == 2
-                                    ? '당신의 생활에 대해서 알려주세요.'
-                                    : '당신의 요즘 기분에 대해서 알려주세요.'}
+                                {page === 2 ? test.section2 : test.section3}
                             </PageIndexText>
                             <LoadingText>loading...</LoadingText>
                         </LoadingWrapper>
@@ -299,8 +281,8 @@ const TestContentPage = () => {
             </PageWrapper>
 
             <SaveContainer ref={imageRef}>
-                <MobileName>{name}님의 뇌유형은</MobileName>
-                {ResultPng && <StyledResultPng src={ResultPng} alt="결과 이미지" />}
+                <MobileName>{fill(common.brainTypeOf, { name })}</MobileName>
+                {ResultPng && <StyledResultPng src={ResultPng} alt={common.resultAlt} />}
             </SaveContainer>
         </>
     );
@@ -437,6 +419,8 @@ const TextContentButton = styled(Button)`
 
 const MobileName = styled.div`
     position: absolute;
+    /* left: 50% 때문에 폭이 절반으로 줄어 이름이 길면 두 줄로 꺾이고 TYPE 글자와 겹친다 */
+    white-space: nowrap;
     font-size: 1rem;
     font-weight: 800;
     left: 50%;
@@ -445,11 +429,11 @@ const MobileName = styled.div`
     transform: translate(-50%, -50%);
 `;
 const SaveContainer = styled.div`
+    /* 화면 밖에만 둔다. html2canvas는 opacity가 0인 요소를 그리지 않아 빈 이미지가 저장된다. */
     position: fixed;
     left: -9999px;
     top: -9999px;
     width: 50%;
-    opacity: 0;
     pointer-events: none;
 
     @media (max-width: 1023px) {

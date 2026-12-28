@@ -3,6 +3,8 @@ import cursorIcon2 from '/cursorIcon2.svg';
 
 export const Button = styled.button`
     cursor: url(${cursorIcon2}) 37 37, pointer;
+    /* button은 글꼴을 물려받지 않아 SUIT가 아닌 기본 글꼴로 나왔다 */
+    font-family: inherit;
     height: 58px;
     min-width: 303px;
     max-width: 303px;

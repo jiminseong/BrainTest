@@ -1,9 +1,10 @@
 import styled, { keyframes } from 'styled-components';
 import Circle from '../../../assets/icons/cricleIcon.svg?react';
 import { useEffect, useState } from 'react';
+import { getMessages } from '../../../i18n';
 
 const ResultLoading = ({
-    content = '당신의 뇌 유형을 분석 중입니다...',
+    content = getMessages().test.analyzing,
     marginTop = '-5em',
 }: {
     content?: string;

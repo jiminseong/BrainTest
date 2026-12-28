@@ -5,42 +5,26 @@ import ThirdNeuron from './ui/ThirdNeuron';
 import Logo from '../../assets/icons/Logo.svg?react';
 import TestStartButton from '../../assets/images/testStartButton.svg?react';
 import RightIcon from '../../assets/icons/rightIcon.svg?react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import cursorIcon from '/cursorIcon2.svg';
 import { isMobile } from '../../model/isMobile';
+import { getMessages, locale } from '../../i18n';
+import { LOCALES, LOCALE_LABEL, localizedPath } from '../../i18n/locale';
 
 const HomePage = () => {
     const navigate = useNavigate();
     const [buttonDisplay, setButtonDisplay] = useState(false);
     const [animationStopState, setAnimationStop] = useState(false);
     const [typedText, setTypedText] = useState<string[]>([]);
-    const content = [
-        '당신의 뇌 유형은 무엇입니까? 뇌 유형 테스트를 통해 또 다른 ‘나’를 발견하고 ‘나’의 감정을 마주해보세요.',
-        '테스트 결과로 제공되는 16가지의 유형 중, 당신의 뇌가 어느 유형에 속하는지 확인해보세요.',
-        '1단계 | 뇌 유형 검사를 받습니다.',
-        '2단계 | 뇌 유형을 확인합니다.',
-        '3단계 | 개별화된 결과지를 받습니다.',
-        '4단계 | 건강을 개선합니다.',
-        '이 검사는 현재 당신의 상황이 어떻든 실시간으로 그리고 정확하게 뇌 건강을 증진할 수 있는 생활 습관과 영양소를 추천합니다.',
-        '언제나 더 좋은 ‘나’와 마주할 수 있는 방법이 있습니다.',
-        '망설이지 마세요.',
-    ];
-    const mobileContent = [
-        '당신의 뇌 유형은 무엇입니까? 뇌 유형 테스트를 통해 또 다른 ‘나’를 발견하고 ‘나’의 감정을 마주해보세요.',
-        '테스트 결과로 제공되는 16가지의 유형 중, 당신의 뇌가 어느 유형에 속하는지 확인해보세요.',
-        '1단계 | 뇌 유형 검사를 받습니다.',
-        '2단계 | 뇌 유형을 확인합니다.',
-        '3단계 | 개별화된 결과지를 받습니다.',
-        '4단계 | 건강을 개선합니다.',
-        '망설이지 마세요.',
-    ];
+    const { content } = getMessages().home;
 
     useEffect(() => {
         let i = 0; // 문장 인덱스
         let j = 0; // 글자 인덱스
         let currentText = ''; // 현재 타이핑 중인 문장
-        const contentToUse = isMobile() ? mobileContent : content; // 모바일 여부에 따라 사용할 텍스트 결정
+        // 모바일에서는 화면이 좁아 7·8번째 문장을 뺀다
+        const contentToUse = isMobile() ? content.filter((_, index) => index !== 6 && index !== 7) : content;
         const intervalId = setInterval(() => {
             if (i < contentToUse.length) {
                 if (j < contentToUse[i].length) {
@@ -75,10 +59,24 @@ const HomePage = () => {
             <SecondNeuron stop={animationStopState} />
             <ThirdNeuron stop={animationStopState} />
             <StyledLogo />
-            <TypesNavigationButton onClick={() => navigate(`/test/result/1/%3F%3F%3F`)}>
+            <TypesNavigationButton to="/types/1">
                 TYPES
                 <RightIcon />
             </TypesNavigationButton>
+            {/* 언어를 바꾸면 주소가 달라지므로 라우터 이동이 아니라 새로 연다 */}
+            <LanguageNav aria-label="Language">
+                {LOCALES.map((item) => (
+                    <LanguageLink
+                        key={item}
+                        href={localizedPath(item, '/')}
+                        lang={item}
+                        hrefLang={item}
+                        aria-current={item === locale ? 'page' : undefined}
+                    >
+                        {LOCALE_LABEL[item]}
+                    </LanguageLink>
+                ))}
+            </LanguageNav>
 
             <FirstGreenContainer>
                 <Title>brain type test 100%</Title>
@@ -138,12 +136,13 @@ const StyledLogo = styled(Logo)`
     min-width: 100px;
 
     right: 5%;
-    @midea (max-width : 1023px) {
+    @media (max-width: 1023px) {
         right: 1.25em;
     }
 `;
 
-const Title = styled.span`
+const Title = styled.h1`
+    font-weight: 400;
     font-size: 2em;
     background: #070707;
     color: #fff;
@@ -193,7 +192,8 @@ const FirstGreenContainer = styled.div`
     }
 `;
 
-const TypesNavigationButton = styled.div`
+const TypesNavigationButton = styled(Link)`
+    text-decoration: none;
     z-index: 10;
     position: absolute;
     top: 5%;
@@ -207,5 +207,31 @@ const TypesNavigationButton = styled.div`
     font-size: 1.125em;
     @media (max-width: 1023px) {
         font-size: 1em;
+    }
+`;
+
+const LanguageNav = styled.nav`
+    z-index: 10;
+    position: absolute;
+    /* TYPES 링크와 같은 줄, 바로 오른쪽 */
+    top: 5%;
+    left: calc(5% + 7em);
+    display: flex;
+    gap: 0.75em;
+    font-size: 0.875em;
+    line-height: 1.45em;
+    @media (max-width: 1023px) {
+        left: calc(5% + 6em);
+        font-size: 0.8125em;
+    }
+`;
+
+const LanguageLink = styled.a`
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    cursor: url(${cursorIcon}) 37 37, pointer;
+    &:hover,
+    &[aria-current] {
+        color: #fff;
     }
 `;

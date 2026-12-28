@@ -11,9 +11,7 @@ interface MiddleNavigationBarProps {
 
 const MiddleNavigationBar = ({ scrollToSection, activeButton, name, type }: MiddleNavigationBarProps) => {
     const navigate = useNavigate();
-    if (name === '???') {
-        name = '%3F%3F%3F';
-    }
+    const printPath = `/print/${type}/${encodeURIComponent(name)}`;
     return (
         <MiddleNavigationBarWrapper>
             <Wrapper>
@@ -33,8 +31,8 @@ const MiddleNavigationBar = ({ scrollToSection, activeButton, name, type }: Midd
                         Graphics
                     </NavigationButton>
                 </RowWrapper>
-                <PrintNavigationButton onClick={() => navigate(`/print/${type}/${name}`)}>Print</PrintNavigationButton>
-                <SaveNavigationButton onClick={() => navigate(`/print/${type}/${name}`)}>Save</SaveNavigationButton>
+                <PrintNavigationButton onClick={() => navigate(printPath)}>Print</PrintNavigationButton>
+                <SaveNavigationButton onClick={() => navigate(printPath)}>Save</SaveNavigationButton>
             </Wrapper>
         </MiddleNavigationBarWrapper>
     );

@@ -1,11 +1,12 @@
 import styled from 'styled-components';
 import cursorIcon from '/cursorIcon2.svg';
+import { getMessages } from '../../../i18n';
 const AlertModal = ({ alertText, onStop }: { alertText: string; onStop: () => void }) => {
     return (
         <AlertModalWrapper>
             <AlertModalContainer>
                 <Text>{alertText}</Text>
-                <Buton onClick={onStop}>확인</Buton>
+                <Buton onClick={onStop}>{getMessages().common.ok}</Buton>
             </AlertModalContainer>
         </AlertModalWrapper>
     );

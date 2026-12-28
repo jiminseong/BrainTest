@@ -52,7 +52,7 @@ const ThirdNeuron: React.FC<ThirdNeuronProps> = ({ stop }) => {
                 onUpdate={handleUpdate}
                 style={{ position: 'relative', width: '100%', height: '100%', zIndex: 5 }}
             >
-                <Neuron src={thirdNeuronUrl} alt="세번째 뉴런" />
+                <Neuron src={thirdNeuronUrl} alt="" />
             </motion.div>
         </MotionWrapper>
     );

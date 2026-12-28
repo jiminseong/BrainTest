@@ -2,7 +2,11 @@ import styled from 'styled-components';
 import BottomLogo from '../../../assets/icons/blackLogo.svg?react';
 import AnimationRow from './AnimationList';
 import MobileBr from '../../../component/box/MobileBr';
+import RichText from '../../../i18n/RichText';
+import { fill, getMessages } from '../../../i18n';
+
 const GraphicContainer = ({ type }: { type: number }) => {
+    const { result } = getMessages();
     return (
         <GraphicContainerWrapper>
             <Wrapper>
@@ -10,24 +14,24 @@ const GraphicContainer = ({ type }: { type: number }) => {
 
                 <Column>
                     <Column2>
-                        <Text>Emotion cell body_감정세포체</Text>
-                        <Text>감정뉴런을 구성하는 한 부분으로 type{type}의 핵이 있다.</Text>
+                        <Text>{result.cellBody}</Text>
+                        <Text>{fill(result.cellBodyDesc, { type })}</Text>
                     </Column2>
                     <AnimationRow type={type} category="saepo" />
                 </Column>
 
                 <Column>
                     <Column2>
-                        <Text>Emotion dendrite_감정가지돌기</Text>
-                        <Text>감정세포에 달려 감정 자극을 중계하는 가느다란 세포질의 돌기이다.</Text>
+                        <Text>{result.dendrite}</Text>
+                        <Text>{result.dendriteDesc}</Text>
                     </Column2>
                     <AnimationRow type={type} category="gaji" />
                 </Column>
 
                 <Column>
                     <Column2>
-                        <Text>Emotion axon_감정축삭돌기</Text>
-                        <Text>감정세포에 달려 감정 자극을 중계하는 가느다란 세포질의 돌기이다.</Text>
+                        <Text>{result.axon}</Text>
+                        <Text>{result.axonDesc}</Text>
                     </Column2>
                     <AnimationRow type={type} category="chucksack" />
                 </Column>
@@ -43,11 +47,7 @@ const GraphicContainer = ({ type }: { type: number }) => {
                             Look Inside My Brain, All rights reserved.
                         </CopyrightLine>
                         <Notice>
-                            해당 테스트는 그래픽 시스템을 사용하여 <MobileBr />
-                            가상의 뉴런을 생성하는 뇌 유형 테스트입니다.
-                            <br />
-                            더 정확한 뇌 유형을 확인하고 싶은 분은 <MobileBr />
-                            ‘Brain MD BY DANIEL AMEN, MD’ TEST를 이용하시길 바랍니다.
+                            <RichText text={result.notice} />
                         </Notice>
                     </BottomText>
                 </Column3>

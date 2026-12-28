@@ -13,6 +13,17 @@
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* SUIT에는 가나와 한자가 없다. 일본어는 라틴·숫자만 SUIT로 두고 나머지는 기기 글꼴로 그린다. */
+html:lang(ja) * {
+    font-family: 'SUIT', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', Meiryo,
+        sans-serif;
+}
+/* 일본어는 띄어쓰기가 없어 낱말 중간에서 줄이 끊긴다. 지원하는 브라우저에서는 문절 단위로 끊는다. */
+html:lang(ja) body {
+    word-break: auto-phrase;
+    line-break: strict;
+}
+
 html,
 body {
     height: 100%;
